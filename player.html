@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOFI PLAYER - STAN</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+    /* 基础 CRT 风格 */
+    body {
+        margin: 0; height: 100vh; background: #111; overflow: hidden;
+        font-family: 'VT323', monospace;
+        display: flex; justify-content: center; align-items: center;
+        color: #cfc6b8;
+    }
+    
+    .noise {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.1; z-index: 99;
+        background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="1"/%3E%3C/svg%3E');
+    }
+    .scanlines {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 98; pointer-events: none;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+        background-size: 100% 4px;
+    }
+    
+    .container {
+        position: relative; text-align: center; width: 100%; max-width: 800px;
+    }
+
+    .header {
+        font-size: 24px; letter-spacing: 2px; margin-bottom: 20px;
+        border-bottom: 2px solid #555; padding-bottom: 10px;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    
+    .btn-back {
+        cursor: pointer; padding: 5px 15px; border: 2px solid #555; 
+        text-decoration: none; color: #cfc6b8; transition: 0.2s; font-size: 20px;
+    }
+    .btn-back:hover { background: #cfc6b8; color: #111; }
+
+    /* 唱片机主体 */
+    .turntable-wrapper {
+        position: relative; width: 600px; height: 420px; margin: 0 auto;
+    }
+    .img-base { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; object-fit: contain; }
+
+    /* 黑胶 */
+    .img-vinyl {
+        position: absolute; width: 280px; height: 280px; top: 60px; left: 80px; 
+        z-index: 2; transition: transform 1s ease-out;
+    }
+    .spinning { animation: spin 4s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* 唱臂 */
+    .img-arm {
+        position: absolute; width: 60px; height: auto; top: 50px; left: 340px; 
+        z-index: 3; transform-origin: 20px 20px; transform: rotate(0deg); transition: transform 1s ease-in-out;
+    }
+    .arm-active { transform: rotate(25deg); }
+
+    /* 隐形点击播放区 */
+    .click-area-play {
+        position: absolute; bottom: 50px; left: 60px; width: 80px; height: 80px;
+        z-index: 10; cursor: pointer;
+    }
+
+    .status-display { margin-top: 20px; font-size: 20px; color: #555; }
+    .status-display.active { color: #0f0; text-shadow: 0 0 5px #0f0; }
+
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="scanlines"></div>
+
+<div id="audio-engine" style="display:none;">
+    <audio id="stem-drums" src="assets/stan_drums.mp3" loop></audio>
+    <audio id="stem-bass" src="assets/stan_bass.mp3" loop></audio>
+    <audio id="stem-guitar" src="assets/stan_guitar.mp3" loop></audio>
+    <audio id="stem-other" src="assets/stan_other.mp3" loop></audio>
+</div>
+
+<div class="container"> <div class="header"> <span>NOW PLAYING: STAN (LOFI VER.)</span> <a href="room.html" class="btn-back">&lt; BACK TO ROOM</a> </div>
+
+
+<div class="turntable-wrapper">
+    <img src="assets/player_bg.png" class="img-base" alt="Base">
+    <img src="assets/player_vinyl.png" class="img-vinyl" id="vinyl" alt="Vinyl">
+    <img src="assets/player_arm.png" class="img-arm" id="arm" alt="Arm">
+    
+    <div class="click-area-play" onclick="togglePlay()"></div>
+</div>
+
+<div class="status-display" id="status-text">WAITING FOR INPUT...</div>
+</div> <script> let isPlaying = false; const vinyl = document.getElementById('vinyl'); const arm = document.getElementById('arm'); const statusText = document.getElementById('status-text'); const tracks = [ document.getElementById('stem-drums'), document.getElementById('stem-bass'), document.getElementById('stem-guitar'), document.getElementById('stem-other') ]; function togglePlay() { isPlaying = !isPlaying; if (isPlaying) { vinyl.classList.add('spinning'); arm.classList.add('arm-active'); statusText.innerText = "PLAYING >>"; statusText.classList.add('active'); tracks.forEach(track => { if(track) { track.currentTime = 0; track.play(); } }); } else { vinyl.classList.remove('spinning'); arm.classList.remove('arm-active'); statusText.innerText = "PAUSED ||"; statusText.classList.remove('active'); tracks.forEach(track => { if(track) track.pause(); }); } } </script>
+ </body> </html>
